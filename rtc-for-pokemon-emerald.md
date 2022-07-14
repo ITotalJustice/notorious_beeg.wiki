@@ -161,7 +161,7 @@ Here is an example in C:
 ```c
 u8 bit_reverse(const u8 data)
 {
-    u8 output{};
+    u8 output = 0;
 
     for (int i = 0; i < 8; i++)
     {
