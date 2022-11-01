@@ -282,7 +282,7 @@ NOTE: `SD_ADDR_LOW`, `SD_ADDR_HIGH`, `SD_BLOCKS` are used all at once, so the se
 
 NOTE: because of the above, it may be possible to combine more commands into one after `seq4`. this has yet to be tested!
 
-### RomPage
+#### RomPage
 | value | name | comment |
 |---|:---:|:---:|
 | 0x0 | ROMPAGE_NOR_START | used for gamemode. can be any value `< ROMPAGE_PSRAM` which maps norS98 flash into rom region. norS98 is what holds installed nor flash games. |
@@ -290,7 +290,7 @@ NOTE: because of the above, it may be possible to combine more commands into one
 | 0x8000 | ROMPAGE_BOOTLOADER | |
 | 0x8002 | ROMPAGE_KERNEL | |
 
-### PsRampage
+#### PsRampage
 | value | name | comment |
 |---|:---:|:---:|
 | 0x0000 | PS_RAMPAGE_UNK0 | |
@@ -298,7 +298,7 @@ NOTE: because of the above, it may be possible to combine more commands into one
 | 0x2000 | PS_RAMPAGE_UNK2 | |
 | 0x3000 | PS_RAMPAGE_UNK3 | |
 
-### Rampage
+#### Rampage
 | value | name | comment |
 |---|:---:|:---:|
 | 0x00 | RAMPAGE_SAVE1 | |
@@ -317,45 +317,45 @@ NOTE: because of the above, it may be possible to combine more commands into one
 
 RAMPAGE_VRAM_BUFFERX: this is used when loading the ezflash in game menu the contents of vram are copied to this region and then read back into vram when leaving the menu.
 
-### SD_CONTROL
+#### SD_CONTROL
 | value | name | comment |
 |---|:---:|:---:|
 | 0 | SD_CONTROL_DISABLE | |
 | 1 | SD_CONTROL_ENABLE | |
 | 3 | SD_CONTROL_READ_STATE | |
 
-### SPI_CONTROL
+#### SPI_CONTROL
 | value | name | comment |
 |---|:---:|:---:|
 | 0 | SPI_CONTROL_DISABLE | |
 | 1 | SPI_CONTROL_ENABLE | |
 
-### SPI_WRITE
+#### SPI_WRITE
 | value | name | comment |
 |---|:---:|:---:|
 | 0 | SPI_WRITE_DISABLE | |
 | 1 | SPI_WRITE_ENABLE | NEVER MESS WITH THIS, YOU _WILL_ BRICK YOUR EZO!!! |
 
-### BUFFER_CONTROL
+#### BUFFER_CONTROL
 | value | name | comment |
 |---|:---:|:---:|
 | 0 | BUFFER_CONTROL_DISABLE | |
 | 1 | BUFFER_CONTROL_ENABLE | |
 | 3 | BUFFER_CONTROL_READ_STATE | |
 
-### RTC_STATUS
+#### RTC_STATUS
 | value | name | comment |
 |---|:---:|:---:|
 | 0 | RTC_STATUS_DISABLE | |
 | 1 | RTC_STATUS_ENABLE | |
 
-### AUTO_SAVE_MODE
+#### AUTO_SAVE_MODE
 | value | name | comment |
 |---|:---:|:---:|
 | 0 | AUTO_SAVE_MODE_DISABLE | |
 | 1 | AUTO_SAVE_MODE_ENABLE | |
 
-### SD_RESPONSE
+#### SD_RESPONSE
 | value | name | comment |
 |---|:---:|:---:|
 | 0x0000 | SD_RESPONSE_UN0 | ok? |
