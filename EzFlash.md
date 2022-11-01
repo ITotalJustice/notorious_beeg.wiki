@@ -242,28 +242,139 @@ The ezflash has a number of settings which are stored in `S71GL064A08` NOR flash
 
 ---
 
-## Registers
+## Command Sequence
+
+Commands are issues as part of a sequence. usually it goes like this: start sequence -> command -> end sequence.
+The commands are just that, commands. they are not registers that can be read! So yes sadly there is no way to query ROMPAGE.
+
+I believe all commands are still accessible even in `GameMode`. `ROMPAGE` and `RAMPAGE` certainly are.
+
+### Sequence
+
+| addr | value | name |
+|---|:---:|:---:|
+| 0x9fe0000 | 0xD200 | COMMAND_SEQ1_ADDR |
+| 0x8000000 | 0x1500 | COMMAND_SEQ2_ADDR |
+| 0x8020000 | 0xD200 | COMMAND_SEQ3_ADDR |
+| 0x8040000 | 0x1500 | COMMAND_SEQ4_ADDR |
+| 0x9fc0000 | 0x1500 | COMMAND_END_ADDR |
+
+### Commands
 
 | addr | size | name | comment |
 |---|:---:|:---:|:---:|
-| 0x9E00000 | 2 | SD_RESPONSE | this is used for many things depending on spi control. If spi control is enabled then this is used for fpga version otherwise, it is used for getting sd response |
-| 0x9880000 | 2 | SD_CONTROL |  |
+| 0x9400000 | 2 | SD_CONTROL | controls whether or not the sd card is accessible. there is a special mode for reading the sd status. this is used to poll the sd card to see if its finished the transfer |
 | 0x9420000 | 2 | BUFFER_CONTROL |  |
+| 0x9880000 | 2 | ROMPAGE | also controls whether the ezflash is `OSMode` or `GameMode`. if bit-15 is set, then it's `OSMode` otherwise it's `GameMode` |
 | 0x9860000 | 2 | PS_RAMPAGE | sets PSRAM mapped region for `0x08800000...0x08FFFFFF` |
-| 0x9C00000 | 2 | ROMPAGE | also controls whether the ezflash is `OSMode` or `GameMode`. if bit-15 is set, then it's `OSMode` otherwise it's `GameMode` |
+| 0x9C00000 | 2 | RAMPAGE | controls the page of norS71 ram mapped at `0x0E000000...0x0E00FFFF` |
 | 0x9660000 | 2 | SPI_CONTROL |  |
-| 0x9680000 | 2 | SPI_WRITE | this is only used when doing an update, as such i think having `SPI_WRITE_DISABLE` makes the kernel read only (maybe execute only?), otherwise its writeable. TODO: verify this |
+| 0x9680000 | 2 | SPI_WRITE | this is only used when doing an update, as such i think having `SPI_WRITE_DISABLE` makes the kernel read only (maybe execute only?), otherwise its writeable. WARNING: DO NOT MESS WITH THIS! doing so __WILL__ lead to a permanently bricked EZO! |
 | 0x96A0000 | 2 | RTC_STATUS | I think this enables/disables the RTC. TODO: verify this. |
 | 0x96C0000 | 2 | AUTO_SAVE_MODE | ??? |
 | 0x9600000 | 2 | SD_ADDR_LOW | low 16 bits |
 | 0x9620000 | 2 | SD_ADDR_HIGH | upper 16 bits |
 | 0x9640000 | 2 | SD_BLOCKS | number of blocks to transfer |
-| 0x96E0000 | 2 | LED_CONTROL | [DE] |
+| 0x96E0000 | 2 | LED_CONTROL | [DE] master flag for the led being enabled |
 | 0x9E20000 | 2 | RUMBLE_CONTROL | [DE] |
+
+NOTE: `SD_ADDR_LOW`, `SD_ADDR_HIGH`, `SD_BLOCKS` are used all at once, so the sequence looks like: `seq1->seq2->seq3->se4->low->high->blocks->end`.
+
+NOTE: because of the above, it may be possible to combine more commands into one after `seq4`. this has yet to be tested!
+
+### RomPage
+| value | name | comment |
+|---|:---:|:---:|
+| 0x0 | ROMPAGE_NOR_START | used for gamemode. can be any value `< ROMPAGE_PSRAM` which maps norS98 flash into rom region. norS98 is what holds installed nor flash games. |
+| 0x200 | ROMPAGE_PSRAM | used for gamemode and for mapping psram to rom region |
+| 0x8000 | ROMPAGE_BOOTLOADER | |
+| 0x8002 | ROMPAGE_KERNEL | |
+
+### PsRampage
+| value | name | comment |
+|---|:---:|:---:|
+| 0x0000 | PS_RAMPAGE_UNK0 | |
+| 0x1000 | PS_RAMPAGE_UNK1 | |
+| 0x2000 | PS_RAMPAGE_UNK2 | |
+| 0x3000 | PS_RAMPAGE_UNK3 | |
+
+### Rampage
+| value | name | comment |
+|---|:---:|:---:|
+| 0x00 | RAMPAGE_SAVE1 | |
+| 0x10 | RAMPAGE_SAVE2 | |
+| 0x20 | RAMPAGE_VRAM_BUFFER1 | |
+| 0x30 | RAMPAGE_VRAM_BUFFER2 | |
+| 0x40 | RAMPAGE_RTS_EWRAM1 | alias `RAMPAGE_RTS_START` as this is the starting point for rts data |
+| 0x50 | RAMPAGE_RTS_EWRAM2 | |
+| 0x60 | RAMPAGE_RTS_EWRAM3 | |
+| 0x70 | RAMPAGE_RTS_EWRAM4 | |
+| 0x80 | RAMPAGE_RTS_IWRAM_PRAM | |
+| 0x90 | RAMPAGE_RTS_VRAM1 | |
+| 0xA0 | RAMPAGE_RTS_VRAM2_OAM_R4R11_IO | lots of stuff written here. last bit of vram, oam, cpu registers and io |
+| 0xB0 | RAMPAGE_RTS_UNK | iirc this is used for the magic string at the end of the file |
+| 0x20 | RAMPAGE_RTS | |
+
+RAMPAGE_VRAM_BUFFERX: this is used when loading the ezflash in game menu the contents of vram are copied to this region and then read back into vram when leaving the menu.
+
+### SD_CONTROL
+| value | name | comment |
+|---|:---:|:---:|
+| 0 | SD_CONTROL_DISABLE | |
+| 1 | SD_CONTROL_ENABLE | |
+| 3 | SD_CONTROL_READ_STATE | |
+
+### SPI_CONTROL
+| value | name | comment |
+|---|:---:|:---:|
+| 0 | SPI_CONTROL_DISABLE | |
+| 1 | SPI_CONTROL_ENABLE | |
+
+### SPI_WRITE
+| value | name | comment |
+|---|:---:|:---:|
+| 0 | SPI_WRITE_DISABLE | |
+| 1 | SPI_WRITE_ENABLE | NEVER MESS WITH THIS, YOU _WILL_ BRICK YOUR EZO!!! |
+
+### BUFFER_CONTROL
+| value | name | comment |
+|---|:---:|:---:|
+| 0 | BUFFER_CONTROL_DISABLE | |
+| 1 | BUFFER_CONTROL_ENABLE | |
+| 3 | BUFFER_CONTROL_READ_STATE | |
+
+### RTC_STATUS
+| value | name | comment |
+|---|:---:|:---:|
+| 0 | RTC_STATUS_DISABLE | |
+| 1 | RTC_STATUS_ENABLE | |
+
+### AUTO_SAVE_MODE
+| value | name | comment |
+|---|:---:|:---:|
+| 0 | AUTO_SAVE_MODE_DISABLE | |
+| 1 | AUTO_SAVE_MODE_ENABLE | |
+
+### SD_RESPONSE
+| value | name | comment |
+|---|:---:|:---:|
+| 0x0000 | SD_RESPONSE_UN0 | ok? |
+| 0x0001 | SD_RESPONSE_UN1 | busy? error? |
+| 0xEEE1 | SD_RESPONSE_UN2 | busy? |
+
+---
+
+## Misc SD card stuff
+
+todo: give examples of transfers, polling for response, write an example rom etc.
+
+| 0x9E00000 | 2 | SD_RESPONSE | this is used for many things depending on spi control. If spi control is enabled then this is used for fpga version otherwise, it is used for getting sd response |
 
 ---
 
 ## fat
+
+todo: explain fat transfers, explain difference between EZO and EZODE, explain update process
 
 | addr | size | name | comment |
 |---|:---:|:---:|:---:|
