@@ -20,7 +20,7 @@ to add new games, you need to add a new entry in the .titlesdb file. ideally, so
 
 here are some tests i ran for accuracy testing. overall, sloop does *very* well. good job nintendo!
 
-### suite.gba
+### [suite](https://github.com/mgba-emu/suite)
 
 ![2023020922575700-51944F40F35BE3688F8FD0D8CFE910FD](https://user-images.githubusercontent.com/47043333/217959511-b82c5a97-9417-45ad-9ea1-4a76ff97d0d6.jpg)
 ![2023020922583100-51944F40F35BE3688F8FD0D8CFE910FD](https://user-images.githubusercontent.com/47043333/217959542-961b2113-4051-49f1-b32e-610ad2399dc8.jpg)
@@ -40,4 +40,7 @@ here are some tests i ran for accuracy testing. overall, sloop does *very* well.
 ![2023020923094800-51944F40F35BE3688F8FD0D8CFE910FD](https://user-images.githubusercontent.com/47043333/217959597-8329253d-590f-48fa-adda-4309d81c10d2.jpg)
 
 https://youtu.be/LcZh57Vypwo
+
+### [AGBEEG](https://github.com/GhostRain0/AGBEEG-Aging-Cartridge/releases/tag/v0.0.2)
+![2023020923330100-51944F40F35BE3688F8FD0D8CFE910FD](https://user-images.githubusercontent.com/47043333/217962341-24951a8d-267f-4850-9c54-ec392135b2c5.jpg)
 
